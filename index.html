@@ -935,6 +935,9 @@ function weekStartOf(ms) {
   const dayIdx = (tw(ms).getUTCDay() + 6) % 7; // Monday = 0
   return dayStartOf(ms) - dayIdx * DAY_MS;
 }
+// Default range: Monday to the following Monday (8 days), so early-Monday matches
+// of the next week can be planned ahead. Returns [start, end] (end day inclusive).
+const defaultRange = (ms) => { const ws = weekStartOf(ms); return [ws, ws + 7 * DAY_MS]; };
 
 // <input type="date"> uses "YYYY-MM-DD"; convert to/from Taiwan-midnight timestamps.
 const toInputDate = (ms) => { const d = tw(ms); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`; };
@@ -1073,9 +1076,9 @@ const LEGACY_PICK = {
 };
 
 const state = {
-  // Date range shown as tabs (Taiwan-midnight timestamps, end day inclusive). Defaults to this week.
-  rangeStart: weekStartOf(Date.now()),
-  rangeEnd: weekStartOf(Date.now()) + 6 * DAY_MS,
+  // Date range shown as tabs (Taiwan-midnight timestamps, end day inclusive). Defaults to this Monday to next Monday.
+  rangeStart: defaultRange(Date.now())[0],
+  rangeEnd: defaultRange(Date.now())[1],
   selectedDay: dayStartOf(Date.now()),
   sportTab: 'soccer',                         // sport tab shown in the filter pop-up
   // Followed teams / players
@@ -1924,8 +1927,7 @@ function setRange(start, end) {
 // Events
 // =====================================================================
 document.getElementById('thisWeek').onclick = () => {
-  const ws = weekStartOf(Date.now());
-  setRange(ws, ws + 6 * DAY_MS);
+  setRange(...defaultRange(Date.now()));
 };
 // Show the date as 2026/10/19 on every device (the input's own text is hidden)
 function syncDateText() {
