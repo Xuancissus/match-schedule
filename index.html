@@ -902,7 +902,7 @@ const SEARCH_ICON = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><ci
 const TW_OFFSET_MS = 8 * 3600 * 1000;
 const DAY_MS = 24 * 3600 * 1000;
 const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
-const STORE_KEY = 'matchSchedule.v2';
+const STORE_KEY = 'matchSchedule.v2';   // localStorage key name, not a secret  gitleaks:allow
 const EVENTS_KEY = 'matchSchedule.events.';     // + source: cached schedule of one sport
 const STANDINGS_KEY = 'matchSchedule.standings';
 // How long fetched data counts as fresh. "↻ 更新" always fetches.
@@ -1720,7 +1720,7 @@ function render() {
   if (!followCount() && state.filters.f1On) notices.push('還沒有追蹤任何球隊或選手，請按「篩選器」選擇，也可以在那裡設定開賽時間。');
   if (state.settingsUnsaved) notices.push('這個瀏覽器無法儲存設定，關閉頁面後追蹤清單可能會不見。請到「篩選器」匯出設定備份。');
   if (state.eventsUnsaved.size) notices.push('這個瀏覽器的儲存空間不足，有些賽程沒有存下來，下次開啟會重新下載。你的設定不受影響。');
-  if (state.errors.length) notices.push(`部分資料載入失敗：${[...new Set(state.errors)].join('、')}。顯示的可能是上次的資料，請稍後再按「更新賽程」。`);
+  if (state.errors.length) notices.push(`部分資料載入失敗：${[...new Set(state.errors)].join('、')}。顯示的可能是上次的資料，請稍後再按上方的「↻ 更新」。`);
   document.getElementById('notices').innerHTML = notices.map(n => `<div class="notice">${esc(n)}</div>`).join('');
 
   // Whole range: used for the summary line and the per-tab counts.
