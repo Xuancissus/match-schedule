@@ -1,9 +1,40 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>個人化運動賽程規劃工具</title>
+<title>NBA、英超賽程表（台灣時間）｜個人化運動賽程規劃工具</title>
+<meta name="description" content="把 NBA、英超、MLB、NFL、網球、F1 的賽程換算成台灣時間，只列出你追蹤的球隊和方便看的時段。免費、不用註冊，手機也能用。">
+<link rel="canonical" href="https://xuancissus.github.io/match-schedule/">
+<!-- Social share preview (LINE, Facebook, Threads); og.png is 1200x630 -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:site_name" content="個人化運動賽程規劃工具">
+<meta property="og:title" content="NBA、英超賽程表（台灣時間）｜個人化運動賽程規劃工具">
+<meta property="og:description" content="NBA、英超等賽程一次看，自動換算台灣時間，只顯示你追蹤的球隊。">
+<meta property="og:url" content="https://xuancissus.github.io/match-schedule/">
+<meta property="og:image" content="https://xuancissus.github.io/match-schedule/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="個人化運動賽程規劃工具：台灣時間、免費、不用註冊，支援英超、NBA、MLB、NFL、網球、F1">
+<meta name="twitter:card" content="summary_large_image">
+<!-- Structured data for search engines and AI assistants. Update dateModified on every release. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "個人化運動賽程規劃工具",
+  "alternateName": "NBA、英超賽程表（台灣時間）",
+  "url": "https://xuancissus.github.io/match-schedule/",
+  "description": "免費的網頁工具：選擇想追蹤的足球隊（英超等歐洲聯賽、歐冠、男子國家隊）、NBA、MLB、NFL 球隊、網球選手或 F1，賽程會自動換算成台灣時間，並只列出自訂開賽時段內的比賽，也能查看排名。設定只存在使用者自己的瀏覽器，不需註冊。非官方工具，與各聯盟、球隊無關。",
+  "inLanguage": "zh-Hant-TW",
+  "applicationCategory": "SportsApplication",
+  "operatingSystem": "Any (web browser)",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TWD" },
+  "dateModified": "2026-12-07"
+}
+</script>
 <!-- Browser-tab icon: calendar drawn as inline SVG (ink body, vermilion header, one highlighted day) -->
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='6' y='10' width='52' height='48' rx='9' fill='%2326231F'/><path d='M6 19a9 9 0 0 1 9-9h34a9 9 0 0 1 9 9v6H6z' fill='%23C9431A'/><rect x='18' y='4' width='6' height='13' rx='3' fill='%23F3F1EC'/><rect x='40' y='4' width='6' height='13' rx='3' fill='%23F3F1EC'/><g fill='%23F3F1EC'><rect x='15' y='32' width='8' height='7' rx='2'/><rect x='28' y='32' width='8' height='7' rx='2'/><rect x='41' y='32' width='8' height='7' rx='2' fill='%23FF8A5C'/><rect x='15' y='44' width='8' height='7' rx='2'/><rect x='28' y='44' width='8' height='7' rx='2'/><rect x='41' y='44' width='8' height='7' rx='2'/></g></svg>">
 <!-- Space Grotesk (free, SIL OFL) for big numbers; offline it falls back to the system font -->
@@ -214,7 +245,26 @@
     .wrap { max-width: 1240px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--sp-6); align-items: start; }
     .banner-in { max-width: 1240px; }
     .standings { margin-top: var(--sp-4); position: sticky; top: var(--sp-4); max-height: calc(100vh - 32px); overflow-y: auto; }
+    .faq { grid-column: 1 / -1; }
   }
+
+  /* ===== FAQ: static HTML so search engines and AI assistants can read it without JS ===== */
+  .faq { background: var(--color-surface); border-radius: var(--r-lg); padding: var(--sp-4); margin-top: var(--sp-6); }
+  .faq > h2 { font-size: var(--fs-team); margin: 0 0 var(--sp-2); }
+  .faq details { border-top: 1px solid var(--color-divider); }
+  .faq summary { cursor: pointer; padding: var(--sp-3) 0; min-height: 32px; }
+  .faq summary::marker { color: var(--color-primary); }
+  .faq summary:hover { color: var(--color-primary); }
+  .faq summary h3 { display: inline; font-size: var(--fs-body); font-weight: 600; margin: 0; }
+  .faq details > :not(summary) { margin: 0 0 var(--sp-3); }
+  .faq p, .faq li { font-size: var(--fs-label); }
+  .faq ul { padding-left: 1.2em; }
+  .faq .faq-table { width: 100%; border-collapse: collapse; font-size: var(--fs-label); }
+  .faq .faq-table th, .faq .faq-table td { text-align: left; vertical-align: top; padding: var(--sp-2); border-bottom: 1px solid var(--color-divider); }
+  .faq .faq-table th { color: var(--color-text-muted); font-weight: 600; white-space: nowrap; }
+  .faq a { color: inherit; }
+  .faq .faq-meta { margin: var(--sp-3) 0 0; }
+  @media (hover: none) and (pointer: coarse) { .faq summary { min-height: 44px; } }
 
   /* ===== Filter dialog ===== */
   dialog.filters { width: min(760px, calc(100vw - 32px)); max-height: 85vh; padding: 0; overflow: hidden;
@@ -412,6 +462,70 @@
   <div id="stTable"></div>
   <div class="hint st-note" id="stNote"></div>
 </aside>
+
+<!-- FAQ: plain HTML (no JS needed) so search engines and AI assistants can read and quote it.
+     When features, sports or data sources change, update the answers and the check date below. -->
+<section class="faq" id="faq" aria-labelledby="faq-title">
+  <h2 id="faq-title">常見問題</h2>
+
+  <details>
+    <summary><h3>NBA、英超賽程的台灣時間怎麼看？</h3></summary>
+    <p>打開這個工具，所有比賽的開賽時間都已經換算成台灣時間（UTC+8），不用自己算時差。按「篩選器」，選運動和聯賽，勾選想追的球隊後按「完成」，就會列出這些球隊的賽程。</p>
+    <p>預設顯示本週一到下週一，下週一凌晨的比賽也能先排進行程；也可以自己選日期區間。每一天一個頁籤，並標出當天有幾場。</p>
+    <table class="faq-table">
+      <caption class="hint" style="text-align:left;padding-bottom:var(--sp-2)">支援的運動與範圍</caption>
+      <thead><tr><th scope="col">運動</th><th scope="col">涵蓋範圍</th><th scope="col">追蹤方式</th></tr></thead>
+      <tbody>
+        <tr><td>足球</td><td>英超、西甲、德甲、義甲、法甲、荷甲、葡超、蘇超、美職、沙烏地聯賽；歐冠、歐霸、歐協聯與各國盃賽；男子國家隊</td><td>球隊</td></tr>
+        <tr><td>籃球</td><td>NBA（季前賽、例行賽、季後賽）</td><td>球隊</td></tr>
+        <tr><td>棒球</td><td>MLB（例行賽、季後賽）</td><td>球隊</td></tr>
+        <tr><td>美式足球</td><td>NFL（季前賽、例行賽、季後賽）</td><td>球隊</td></tr>
+        <tr><td>網球</td><td>ATP、WTA 單打（世界排名前 150 名）</td><td>選手</td></tr>
+        <tr><td>F1</td><td>練習賽、排位賽、衝刺賽、正賽</td><td>賽段</td></tr>
+      </tbody>
+    </table>
+  </details>
+
+  <details>
+    <summary><h3>怎麼只看我支持的球隊（例如曼城、阿森納）的賽程？</h3></summary>
+    <p>在篩選器勾選你支持的球隊，畫面就只會顯示這些球隊的比賽，聯賽、盃賽和歐洲賽事會排在一起。</p>
+    <ul>
+      <li>可以用中文或英文搜尋，例如輸入「曼城」、「兵工廠」或「阿仙奴」都找得到。</li>
+      <li>選好的球隊存在你自己的瀏覽器裡，下次打開不用重選。</li>
+      <li>換手機或電腦時，用「匯出設定」存成檔案，再到新裝置「匯入設定」。</li>
+    </ul>
+  </details>
+
+  <details>
+    <summary><h3>世足、歐國聯等國家隊比賽也看得到嗎？</h3></summary>
+    <p>看得到。在足球的聯賽選單選「國家隊」，再選洲別，就能追蹤約 215 支男子國家隊，包括中華台北。會列出世界盃與資格賽、歐國聯、亞洲盃、國際友誼賽等比賽。</p>
+    <p>目前沒有女子國家隊，也還沒有棒球、籃球的國家隊賽事。</p>
+  </details>
+
+  <details>
+    <summary><h3>可以只顯示不用熬夜的比賽嗎？</h3></summary>
+    <p>可以。在篩選器的「開賽時間」設定你方便看的時段，以 30 分鐘為單位，預設是早上 06:00 到隔天凌晨 01:30（台灣時間）。</p>
+    <p>時段外的比賽不會列出來，上方會提示「另有幾場不在開賽時間內」，想看的話把時段放寬就好。</p>
+  </details>
+
+  <details>
+    <summary><h3>英超 2026–27 賽季的賽程看得到嗎？</h3></summary>
+    <p>看得到。追蹤球隊後，可以自己選日期區間（最長 62 天），查看已經公布的賽程，例如整個月的英超、盃賽和歐洲賽事。</p>
+    <p>比賽延期或改時間時，按上方的「↻ 更新」或重新打開頁面，就會顯示最新的時間。</p>
+  </details>
+
+  <details>
+    <summary><h3>手機可以用嗎？需要下載 App 嗎？</h3></summary>
+    <p>可以用手機，不用下載 App，也不用註冊。用手機的瀏覽器打開網址就能使用。</p>
+    <ul>
+      <li>iPhone：在 Safari 按「分享」→「加入主畫面」，之後點圖示就能直接打開。</li>
+      <li>Android：在 Chrome 的選單選「加到主畫面」。</li>
+    </ul>
+    <p>你選的球隊和時段只存在自己的瀏覽器裡，不會傳到其他地方。</p>
+  </details>
+
+  <p class="hint faq-meta">本工具為個人製作的非官方工具，與各聯盟、球隊或選手無關。內容確認日期：2026-12-07</p>
+</section>
 </div>
 
 <script>

@@ -1,7 +1,7 @@
 // Chinese names (soccer) for the picker search, keyed by ESPN's English name. Loaded on first search.
 Object.assign(ZH_NAMES, {
   "Manchester City": "曼城 曼徹斯特城",
-  "Arsenal": "阿森納 兵工廠",
+  "Arsenal": "阿森納 兵工廠 阿仙奴",
   "Brighton & Hove Albion": "布萊頓",
   "Chelsea": "切爾西 車路士",
   "Liverpool": "利物浦",
