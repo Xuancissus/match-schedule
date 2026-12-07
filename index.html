@@ -245,7 +245,11 @@
     .wrap { max-width: 1240px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--sp-6); align-items: start; }
     .banner-in { max-width: 1240px; }
     .standings { margin-top: var(--sp-4); position: sticky; top: var(--sp-4); max-height: calc(100vh - 32px); overflow-y: auto; }
-    .faq { grid-column: 1 / -1; }
+    /* Keep the FAQ in the left column under the schedule; the sticky standings spans both rows
+       so it never slides over the FAQ while scrolling. */
+    .main { grid-column: 1; grid-row: 1; }
+    .faq { grid-column: 1; grid-row: 2; }
+    .standings { grid-column: 2; grid-row: 1 / span 2; }
   }
 
   /* ===== FAQ: static HTML so search engines and AI assistants can read it without JS ===== */
@@ -262,6 +266,7 @@
   .faq .faq-table { width: 100%; border-collapse: collapse; font-size: var(--fs-label); }
   .faq .faq-table th, .faq .faq-table td { text-align: left; vertical-align: top; padding: var(--sp-2); border-bottom: 1px solid var(--color-divider); }
   .faq .faq-table th { color: var(--color-text-muted); font-weight: 600; white-space: nowrap; }
+  .faq .faq-table td:first-child, .faq .faq-table td:last-child { white-space: nowrap; }   /* sport name / tracking type stay on one line */
   .faq a { color: inherit; }
   .faq .faq-meta { margin: var(--sp-3) 0 0; }
   @media (hover: none) and (pointer: coarse) { .faq summary { min-height: 44px; } }
