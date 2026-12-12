@@ -32,118 +32,134 @@
   "operatingSystem": "Any (web browser)",
   "isAccessibleForFree": true,
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TWD" },
-  "dateModified": "2026-12-07"
+  "dateModified": "2026-12-12"
 }
 </script>
 <!-- Browser-tab icon: calendar drawn as inline SVG (ink body, vermilion header, one highlighted day) -->
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='6' y='10' width='52' height='48' rx='9' fill='%2326231F'/><path d='M6 19a9 9 0 0 1 9-9h34a9 9 0 0 1 9 9v6H6z' fill='%23C9431A'/><rect x='18' y='4' width='6' height='13' rx='3' fill='%23F3F1EC'/><rect x='40' y='4' width='6' height='13' rx='3' fill='%23F3F1EC'/><g fill='%23F3F1EC'><rect x='15' y='32' width='8' height='7' rx='2'/><rect x='28' y='32' width='8' height='7' rx='2'/><rect x='41' y='32' width='8' height='7' rx='2' fill='%23FF8A5C'/><rect x='15' y='44' width='8' height='7' rx='2'/><rect x='28' y='44' width='8' height='7' rx='2'/><rect x='41' y='44' width='8' height='7' rx='2'/></g></svg>">
-<!-- Space Grotesk (free, SIL OFL) for big numbers; offline it falls back to the system font -->
+<!-- Inter + JetBrains Mono (free, SIL OFL); offline they fall back to system fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   /* =====================================================================
-     Design tokens — "Magazine Matchday" design system (see design-system/DESIGN.md).
+     Design tokens — "Quiet Matchday" 2.0 design system (see design-system/DESIGN.md, tokens.css).
      Change colors / sizes here; everything below reads these variables.
      ===================================================================== */
   :root {
     color-scheme: light dark;          /* native scrollbars, date/time pickers follow the theme */
-    /* Fonts */
-    --font-ui: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-    --font-num: "Space Grotesk", -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif;
+    /* Fonts: Inter (UI, numbers) + JetBrains Mono (labels); Chinese uses system fonts */
+    --font-cjk: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    --font-ui: "Inter", -apple-system, BlinkMacSystemFont, var(--font-cjk);
+    --font-label: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, var(--font-cjk);
     /* Type scale (px) */
-    --fs-display: 32px; --fs-time: 34px; --fs-score: 24px; --fs-team: 18px; --fs-date: 18px;
-    --fs-body: 16px; --fs-label: 14px; --fs-caption: 13px; --fs-micro: 12px;
+    --fs-display: 58px; --fs-time: 30px; --fs-score: 22px; --fs-team: 17px; --fs-date: 17px;
+    --fs-body: 16px; --fs-button: 15px; --fs-h2: 15px; --fs-label: 14px; --fs-meta: 13.5px;
+    --fs-caption: 13px; --fs-status: 12.5px; --fs-micro: 12px;
     /* Spacing: multiples of 4 / 8 */
-    --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px;
+    --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px;
     /* Shape (M3 corner scale) */
-    --r-xs: 4px; --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 28px; --r-full: 999px;
-    --tap: 44px;                       /* minimum touch target (Apple 44pt) */
+    --r-xs: 4px; --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-full: 999px;
+    --tap: 44px;                       /* touch target on touch screens (Apple 44pt) */
+    --ctl: 36px;                       /* control height with a mouse */
+    /* Motion */
+    --dur-fast: 120ms; --dur-base: 200ms;
+    --ease-out: cubic-bezier(.2, 0, 0, 1); --ease-in: cubic-bezier(.3, 0, 1, 1);
     /* Colors — light */
-    --color-bg: #F1EFEA;               /* page background (warm paper) */
-    --color-surface: #FFFFFF;          /* cards, dialog */
-    --color-surface-2: #F7F5F1;        /* inner sections, neutral chips */
-    --color-text: #1C1B19;             /* main text */
-    --color-text-muted: #57534C;       /* secondary text */
-    --color-outline: #8A847A;          /* input / button borders (≥3:1) */
-    --color-divider: #E2DED5;          /* decorative lines only */
-    --color-primary: #C9431A;          /* orange vermilion: main action, sport label, live */
+    --color-bg: #F7F8F8;               /* page background */
+    --color-surface: #FFFFFF;          /* match list, panels, dialog */
+    --color-surface-2: #EEEFF1;        /* neutral pills, followed rows, selected chips */
+    --color-text: #08090A;
+    --color-text-muted: #62666D;
+    --color-outline: #8A8F98;          /* button / field / chip borders (>= 3:1) */
+    --color-divider: #E3E5E8;          /* hairlines only, never a control boundary */
+    --color-primary: #08090A;          /* the one solid button; selected day / sport tab */
     --color-on-primary: #FFFFFF;
-    --color-primary-container: #FCE4D8;
-    --color-on-primary-container: #6B230A;
-    --color-secondary: #34495E;        /* slate: selected day, "勝" badge */
-    --color-on-secondary: #FFFFFF;
-    --color-secondary-container: #DDE5EE;
-    --color-on-secondary-container: #1B2A3A;
-    --color-warn-container: #FFEBC7;   /* time TBD, postponed */
-    --color-on-warn-container: #5C3A00;
-    --color-scrim: rgba(20, 18, 15, .5);
-    --color-banner: #26231F;           /* header banner background (warm ink) */
-    --color-on-banner: #F3F1EC;        /* title on the banner */
-    --color-on-banner-accent: #FF8A5C; /* tagline on the banner */
-    --color-on-banner-muted: #C9C3B7;  /* kickoff window, update time on the banner */
+    --color-on-primary-muted: #C9CCD1;
+    --color-live: #A8246F;             /* "live" only */
+    --color-live-container: #FBE4F2;
+    --color-warn: #5C3B00;
+    --color-warn-container: #FFF1D1;
+    --color-win: #08090A; --color-on-win: #F7F8F8;
+    --color-scrim: rgba(8, 9, 10, .45);
+    --color-focus: #08090A;
   }
   /* Colors — dark (follows the system setting) */
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --color-bg: #121211; --color-surface: #1D1C1A; --color-surface-2: #262522;
-      --color-text: #F3F1EC; --color-text-muted: #ADA89E; --color-outline: #77726A; --color-divider: #33312D;
-      --color-primary: #FF8A5C; --color-on-primary: #2A0B00;
-      --color-primary-container: #4A1F10; --color-on-primary-container: #FFD4C2;
-      --color-secondary: #C9D6E3; --color-on-secondary: #15202B;
-      --color-secondary-container: #2A3846; --color-on-secondary-container: #DDE5EE;
-      --color-warn-container: #3E2F12; --color-on-warn-container: #FFDB9A;
-      --color-scrim: rgba(0, 0, 0, .6);
-      --color-banner: #262522; --color-on-banner: #F3F1EC; --color-on-banner-accent: #FF8A5C; --color-on-banner-muted: #ADA89E;
+      --color-bg: #111213; --color-surface: #18191B; --color-surface-2: #232427;
+      --color-text: #F7F8F8; --color-text-muted: #9095A0; --color-outline: #666B74; --color-divider: #26272B;
+      --color-primary: #E2E4E7; --color-on-primary: #08090A; --color-on-primary-muted: #3E4147;
+      --color-live: #F79CE0; --color-live-container: #3A1530;
+      --color-warn: #F5CF7A; --color-warn-container: #3A2C0E;
+      --color-win: #F7F8F8; --color-on-win: #08090A;
+      --color-scrim: rgba(0, 0, 0, .6); --color-focus: #E2E4E7;
     }
   }
-  /* Phones: larger body text (iOS default 17) and a smaller headline */
+  /* Phones (< 600px) */
   @media (max-width: 599px) {
-    :root { --fs-display: 28px; --fs-time: 30px; --fs-body: 17px; }
+    :root { --fs-display: 38px; --fs-time: 22px; --fs-score: 20px; --fs-body: 17px; --fs-button: 16px; --fs-meta: 13px; --fs-caption: 12px; --fs-status: 12px; }
   }
 
   /* ===== Base ===== */
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--color-bg); color: var(--color-text);
-    font: var(--fs-body)/1.6 var(--font-ui); -webkit-text-size-adjust: 100%; }
-  .wrap { max-width: 880px; margin: 0 auto; padding: var(--sp-2) var(--sp-4) 64px; }
-  h1 { font: 700 var(--fs-display)/1.05 var(--font-num); letter-spacing: -.03em; margin: 0; }
-  .sub { color: var(--color-text-muted); font-size: var(--fs-label); margin-top: var(--sp-1); }
-  .top { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--sp-3); flex-wrap: wrap; }
-  /* Header banner: full-width band, content aligned with the page column */
-  .banner { background: var(--color-banner); color: var(--color-on-banner); border-bottom: 3px solid var(--color-primary); }   /* primary accent line */
-  .banner-in { max-width: 880px; margin: 0 auto; padding: var(--sp-8) var(--sp-4) var(--sp-6); }
-  .tagline { margin: var(--sp-2) 0 0; font-size: var(--fs-team); font-weight: 600; color: var(--color-on-banner-accent); }
-  .banner .sub, .banner .sync { color: var(--color-on-banner-muted); }
-  .banner .sub { margin-top: var(--sp-1); }
-  .banner .sync button { background: transparent; color: var(--color-on-banner); border-color: var(--color-on-banner-muted); }
-  .banner .sync button:hover { border-color: var(--color-on-banner); }
-  .sync { display: flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-caption); color: var(--color-text-muted); }
-  .sync button { min-height: 36px; padding: 0 var(--sp-3); font-size: var(--fs-caption); }
-  :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+    font: var(--fs-body)/1.6 var(--font-ui); -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 var(--sp-4) 64px; }
+  .sub { color: var(--color-text-muted); font: var(--fs-caption) var(--font-label); }
+  /* Header (banner A): top row = site title ... update time + text button "更新", hairline under it; big two-tone tagline */
+  .banner-bar { border-bottom: 1px solid var(--color-divider); }
+  .banner-bar .in { max-width: 1240px; margin: 0 auto; padding: 0 var(--sp-4); display: flex; align-items: center; gap: var(--sp-4); min-height: 48px; }
+  .banner-bar h1 { margin: 0 auto 0 0; font: 500 var(--fs-caption)/1.4 var(--font-label); color: var(--color-text-muted); }
+  .sync { display: contents; }
+  #updated { font: var(--fs-caption) var(--font-label); color: var(--color-text-muted); white-space: nowrap; }
+  #refresh { border: 0; padding: 0; background: none; min-height: var(--tap); border-radius: 0;
+    font: 600 var(--fs-caption) var(--font-label); color: var(--color-text);
+    text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  #refresh:hover { text-decoration-thickness: 2px; background: none; }
+  #refresh:disabled { color: var(--color-text-muted); text-decoration: none; cursor: wait; }
+  /* Same space above the banner (under the top row) and below it (to the date fields): --banner-gap */
+  :root { --banner-gap: 40px; }
+  .banner-in { max-width: 1240px; margin: 0 auto; padding: var(--banner-gap) var(--sp-4) 0; }
+  .tagline { margin: 0; font: 600 var(--fs-display)/1.1 var(--font-ui); letter-spacing: -.022em; }
+  .tagline .b { color: var(--color-text-muted); }
+  .banner .sub { margin-top: var(--sp-3); }
+  .banner-in { text-align: center; }   /* tagline and kickoff window centered */
+  :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+  @media (max-width: 599px) {
+    .banner-bar .in { min-height: 44px; }
+    #updated { display: none; }        /* phones: title + "更新" only */
+    :root { --banner-gap: 28px; }
+    .tagline { line-height: 1.12; }
+  }
 
   /* ===== Buttons & inputs ===== */
-  button, select { font: inherit; font-size: var(--fs-label); font-weight: 600; color: var(--color-text);
-    background: var(--color-surface); border: 1px solid var(--color-outline); border-radius: var(--r-full);
-    min-height: 36px; padding: 0 var(--sp-4); cursor: pointer; }
+  button, select { font: inherit; font-size: var(--fs-label); font-weight: 500; color: var(--color-text);
+    background: transparent; border: 1px solid var(--color-outline); border-radius: var(--r-full);
+    min-height: var(--ctl); padding: 0 var(--sp-4); cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out); }
+  select { background: var(--color-surface); }
   button:hover, select:hover { border-color: var(--color-text); }
-  button.primary { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
-  button.primary:hover { filter: brightness(1.08); }
+  button:hover:not(.primary):not(.active):not(.on):not(:disabled) { background: var(--color-surface-2); }
+  button.primary { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); font-weight: 600; }
+  button.primary:hover { filter: brightness(1.25); }
+  @media (prefers-color-scheme: dark) { button.primary:hover { filter: brightness(.92); } }
   button:disabled { opacity: .6; cursor: wait; }
   select { padding: 0 var(--sp-3); border-radius: var(--r-sm); }
-  .toolbar { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; margin: var(--sp-4) 0 var(--sp-3); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; margin: var(--banner-gap) 0 var(--sp-3); }
+  .toolbar button { min-height: var(--tap); font-size: var(--fs-button); padding: 0 18px; }
   .range { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); font-size: var(--fs-label); color: var(--color-text-muted); }
-  .range input[type=date], input[type=time] { font: inherit; font-size: var(--fs-label); color: var(--color-text);
+  .range input[type=date], input[type=time] { font: inherit; font-size: var(--fs-button); color: var(--color-text);
     background: var(--color-surface); border: 1px solid var(--color-outline); border-radius: var(--r-sm);
-    min-height: 36px; padding: 0 var(--sp-2); }
+    min-height: var(--tap); padding: 0 var(--sp-2); }
   /* Date field: a calendar icon on the right shows it can be tapped (iOS shows no picker hint) */
   .date-field { position: relative; display: inline-flex; align-items: center; }
   .date-field input[type=date] { padding-right: 36px; cursor: pointer; -webkit-appearance: none; appearance: none; }
   .date-field input[type=date]:hover { border-color: var(--color-text); }
   /* The browser writes the date in its own locale format (iPhone: 2026年10月19日); hide it and show ours */
-  .date-field input[type=date] { color: transparent; min-width: 150px; }
+  .date-field input[type=date] { color: transparent; min-width: 160px; }
   .date-field input::-webkit-datetime-edit { color: transparent; }
-  .date-field .date-text { position: absolute; left: 0; padding-left: var(--sp-3); font-size: var(--fs-label);
+  .date-field .date-text { position: absolute; left: 0; padding-left: 14px; font-size: var(--fs-button);
     color: var(--color-text); font-variant-numeric: tabular-nums; pointer-events: none; }
   .date-field .cal { position: absolute; right: 10px; margin: 0; color: var(--color-text-muted); pointer-events: none; }
   /* Chrome/Edge: hide the built-in icon but keep it clickable over ours */
@@ -152,99 +168,108 @@
   .spacer { flex: 1; }
 
   /* ===== Notices & summary ===== */
-  .notice { background: var(--color-warn-container); color: var(--color-on-warn-container); border-radius: var(--r-md);
+  .notice { background: var(--color-warn-container); color: var(--color-warn); border-radius: var(--r-md);
     padding: var(--sp-3) var(--sp-4); font-size: var(--fs-label); margin: var(--sp-2) 0; }
-  .summary { margin: var(--sp-4) 0 var(--sp-2); color: var(--color-text-muted); font-size: var(--fs-label); }
+  .summary { margin: 0 0 14px; color: var(--color-text-muted); font-size: var(--fs-label); }
 
-  /* ===== Day tabs: date is smaller than kickoff time on purpose ===== */
-  .tabs { display: flex; gap: var(--sp-2); overflow-x: auto; padding: 2px 2px var(--sp-2); scrollbar-width: thin; }
-  .tab { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    min-width: 84px; min-height: 60px; padding: var(--sp-1) var(--sp-3); border-radius: var(--r-lg);
-    border: 1px solid var(--color-divider); background: var(--color-surface); line-height: 1.25; font-weight: 400; }
-  .tab .d { font: 600 var(--fs-date)/1.2 var(--font-num); letter-spacing: -.01em; }
-  .tab .n { font-size: var(--fs-micro); color: var(--color-text-muted); }
-  .tab.empty-day .d { color: var(--color-text-muted); }
-  .tab.today { border: 2px solid var(--color-primary); }
-  .tab.active { background: var(--color-secondary); border-color: var(--color-secondary); color: var(--color-on-secondary); }
-  .tab.active .d, .tab.active .n { color: var(--color-on-secondary); }
-  .day-list { margin-top: var(--sp-3); }
+  /* ===== Day tabs: one joined strip (scrolls sideways when the range is long); separate tiles on phones ===== */
+  .tabs { display: flex; overflow-x: auto; scrollbar-width: thin; margin: 0 0 18px; border: 1px solid var(--color-divider);
+    border-radius: var(--r-md); background: var(--color-surface); }
+  .tab { flex: 1 0 96px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 58px;
+    padding: var(--sp-2) var(--sp-3); border: 0; border-right: 1px solid var(--color-divider); border-radius: 0; background: transparent;
+    text-align: left; line-height: 1.25; transition: background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out); }
+  .tab:last-child { border-right: 0; }
+  .tab .d { font-weight: 600; font-size: var(--fs-date); font-variant-numeric: tabular-nums; }
+  .tab .n { font: 400 var(--fs-status) var(--font-label); color: var(--color-text-muted); white-space: nowrap; }
+  .tab.today .n { color: var(--color-text); font-weight: 600; }
+  .tab.empty-day .d { color: var(--color-text-muted); font-weight: 400; }
+  .tab.active { background: var(--color-primary); color: var(--color-on-primary); }
+  .tab.active .d { color: var(--color-on-primary); }
+  .tab.active .n { color: var(--color-on-primary-muted); }
+  @media (max-width: 599px) {
+    .tabs { gap: 6px; border: 0; border-radius: 0; background: none; scrollbar-width: none; margin: 0 calc(-1 * var(--sp-4)) var(--sp-4); padding: 0 var(--sp-4); }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { flex: 0 0 78px; padding: var(--sp-2) 10px; border: 1px solid var(--color-divider); border-radius: var(--r-sm); background: var(--color-surface); }
+    .tab:last-child { border-right: 1px solid var(--color-divider); }
+    .tab.active { border-color: var(--color-primary); }
+  }
 
-  /* ===== Match card ===== */
-  .item { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: var(--sp-4); background: var(--color-surface);
-    border-radius: var(--r-lg); padding: var(--sp-4) 18px; margin-bottom: var(--sp-3); }
-  .when { font: 700 var(--fs-time)/1 var(--font-num); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-  .when small { display: block; font: 500 var(--fs-caption)/1.4 var(--font-ui); color: var(--color-text-muted); letter-spacing: 0; margin-top: var(--sp-1); }
-  .when.tbd { font-size: 26px; }
-  .head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--sp-2); margin-bottom: var(--sp-2); }
-  .comp { font-size: var(--fs-label); font-weight: 600; color: var(--color-text-muted); }
-  .comp em { font-style: normal; color: var(--color-primary); }
-  .statuses { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sp-1); flex: none; max-width: 50%; }
-  .status { font-size: var(--fs-caption); font-weight: 600; padding: 2px 10px; border-radius: var(--r-full);
-    background: var(--color-surface-2); color: var(--color-text-muted); white-space: nowrap; }
-  .status.warn { background: var(--color-warn-container); color: var(--color-on-warn-container); }
-  .status.live { background: var(--color-primary-container); color: var(--color-on-primary-container); }
-  .status.live::before { content: "● "; color: var(--color-primary); }
+  /* ===== Match list: all matches joined in one panel, hairlines between rows ===== */
+  .day-list { border: 1px solid var(--color-divider); border-radius: var(--r-md); background: var(--color-surface); overflow: hidden; }
+  .item { display: grid; grid-template-columns: 92px minmax(0, 1fr); column-gap: 22px; padding: 18px 22px; border-bottom: 1px solid var(--color-divider); }
+  .item:last-child { border-bottom: 0; }
+  .when { font: 500 var(--fs-time)/1 var(--font-ui); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .when small { display: block; font: 400 var(--fs-caption)/1.4 var(--font-label); color: var(--color-text-muted); letter-spacing: 0; margin-top: var(--sp-1); }
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .comp { font: var(--fs-meta) var(--font-label); color: var(--color-text-muted); }
+  .comp em { font-style: normal; color: var(--color-text); font-weight: 600; }
+  .statuses { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; flex: none; max-width: 50%; }
+  .status { display: inline-flex; align-items: center; gap: 6px; font: 500 var(--fs-status) var(--font-label); padding: 3px 10px; border-radius: var(--r-xs);
+    background: var(--color-surface-2); color: var(--color-text); white-space: nowrap; }
+  .status.warn { background: var(--color-warn-container); color: var(--color-warn); }
+  .status.live { background: var(--color-live-container); color: var(--color-live); }
+  .status.live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: live-pulse 2s var(--ease-out) infinite; }
+  @keyframes live-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) { .status.live::before { animation: none; } }
   /* Two sides stacked, scores right-aligned in their own column */
-  .sides { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; column-gap: var(--sp-3); align-items: center; }
-  .side { display: flex; align-items: center; gap: 10px; font-size: var(--fs-team); font-weight: 700; min-width: 0; }
+  .sides { display: grid; grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--sp-2); column-gap: var(--sp-4); align-items: center; }
+  .side { display: flex; align-items: center; gap: 10px; font-size: var(--fs-team); font-weight: 600; min-width: 0; }
   .side .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .side.lose { color: var(--color-text-muted); font-weight: 500; }
-  .side img { width: 24px; height: 24px; object-fit: contain; flex: none; }
-  .win { font: 700 var(--fs-micro)/1 var(--font-ui); padding: 4px 7px; border-radius: var(--r-full); flex: none;
-    background: var(--color-secondary); color: var(--color-on-secondary); }
-  .win.draw { background: var(--color-secondary-container); color: var(--color-on-secondary-container); }
-  .pts { display: flex; gap: var(--sp-3); justify-content: flex-end; font: 700 var(--fs-score)/1 var(--font-num); font-variant-numeric: tabular-nums; }
+  .side img { width: 28px; height: 28px; object-fit: contain; flex: none; }
+  .win { font: 700 var(--fs-micro)/1 var(--font-ui); padding: 3px 7px; border-radius: var(--r-xs); flex: none;
+    background: var(--color-win); color: var(--color-on-win); }
+  .win.draw { background: transparent; color: var(--color-text); box-shadow: inset 0 0 0 1px var(--color-outline); }
+  .pts { display: flex; gap: var(--sp-3); justify-content: flex-end; font: 700 var(--fs-score)/1 var(--font-ui); font-variant-numeric: tabular-nums; }
   .pts span { min-width: 18px; text-align: right; }
   .pts sup { font-size: var(--fs-micro); font-weight: 500; }
   .side.lose + .pts { color: var(--color-text-muted); font-weight: 500; }
-  .f1-name { font-size: var(--fs-team); font-weight: 700; }
-  .foot { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-2); flex-wrap: wrap;
-    margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--color-divider); font-size: var(--fs-label); color: var(--color-text-muted); }
-  .foot a.stats { color: var(--color-text); font-weight: 600; text-decoration: underline; text-underline-offset: 4px;
+  .f1-name { font-size: var(--fs-team); font-weight: 600; }
+  .foot { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); flex-wrap: wrap;
+    margin-top: 10px; font: var(--fs-meta) var(--font-label); color: var(--color-text-muted); }
+  .foot a.stats { color: var(--color-text); font-weight: 600; text-decoration: none;
     min-height: 32px; display: inline-flex; align-items: center; margin-left: auto; }
-  .foot a.stats:hover { color: var(--color-primary); }
-  /* inline-block keeps the arrow out of the underline */
+  .foot a.stats:hover { text-decoration: underline; text-underline-offset: 3px; }
   .foot a.stats .arr { display: inline-block; margin-left: var(--sp-1); text-decoration: none; }
-  .empty { color: var(--color-text-muted); padding: var(--sp-8) 0; text-align: center; }
+  .empty { color: var(--color-text-muted); padding: var(--sp-8) var(--sp-4); text-align: center; }
   .empty button { margin-top: var(--sp-3); }
   @media (max-width: 599px) {
-    .item { grid-template-columns: 1fr; gap: 10px; padding: 14px var(--sp-4); }
-    .when { display: flex; align-items: baseline; gap: var(--sp-2); }
-    .when small { margin: 0; }
+    .item { grid-template-columns: 66px minmax(0, 1fr); column-gap: 14px; padding: var(--sp-4); }
+    .status { padding: 2px 8px; }
   }
 
   /* ===== Standings sidebar ===== */
-  .standings { background: var(--color-surface); border-radius: var(--r-lg); padding: var(--sp-4); margin-top: var(--sp-6); }
-  .st-title { font-size: var(--fs-team); margin: 0 0 var(--sp-3); }
-  .st-tabs { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
-  .st-tab { background: none; border-color: transparent; color: var(--color-text-muted); padding: 0 var(--sp-3); }
-  .st-tab:hover { color: var(--color-text); border-color: var(--color-divider); }
-  .st-tab.active { background: var(--color-secondary); border-color: var(--color-secondary); color: var(--color-on-secondary); }
+  .standings { background: var(--color-surface); border: 1px solid var(--color-divider); border-radius: var(--r-md); padding: var(--sp-5); margin-top: var(--sp-6); }
+  .st-title { font: 600 var(--fs-h2)/1.4 var(--font-ui); margin: 0 0 var(--sp-3); }
+  .st-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .st-tab { padding: 0 14px; transition: background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out); }
+  .st-tab.active { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
   .st-tab .emoji { margin-right: 4px; }
-  .st-sub { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin: var(--sp-3) 0 var(--sp-2); }
+  .st-sub { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 var(--sp-2); }
   .st-sub select { width: 100%; }
-  .st-sub button { font-weight: 500; }
-  .st-sub button.on { background: var(--color-secondary-container); border-color: var(--color-secondary); color: var(--color-on-secondary-container); }
+  .st-sub button.on { background: var(--color-surface-2); border-color: var(--color-text); font-weight: 600; }
   .st-table { width: 100%; border-collapse: collapse; font-size: var(--fs-label); }
-  .st-table th { font-size: var(--fs-micro); font-weight: 600; color: var(--color-text-muted); text-align: right; padding: var(--sp-1) 6px; border-bottom: 1px solid var(--color-divider); white-space: nowrap; }
+  .st-table th { font: 500 var(--fs-micro) var(--font-label); color: var(--color-text-muted); text-align: right; padding: var(--sp-1) 6px; border-bottom: 1px solid var(--color-divider); white-space: nowrap; }
   .st-table td { padding: 6px; text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--color-divider); white-space: nowrap; }
   .st-table th.nm, .st-table td.nm { text-align: left; width: 100%; }
   .st-table td.nm { max-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
   .st-table td.nm img { width: 18px; height: 18px; object-fit: contain; vertical-align: -4px; margin-right: 6px; }
   .st-table td.nm .tdot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin: 0 9px 0 3px; vertical-align: -1px;
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .25); }   /* team color dot; the ring keeps white (Williams) visible */
-  .st-table td.rk { font: 600 var(--fs-label) var(--font-num); color: var(--color-text-muted); }
+  .st-table td.rk { font: 400 var(--fs-label) var(--font-label); color: var(--color-text-muted); }
   .st-table td.st-pts { font-weight: 700; }
-  .st-table tr.mine td { background: var(--color-secondary-container); color: var(--color-on-secondary-container); }
-  .st-table tr.mine td.rk { color: inherit; }
+  .st-table tr.mine td { background: var(--color-surface-2); }
+  .st-table tr.mine td.rk { color: var(--color-text); }
   .st-table tr.gap td { text-align: center; color: var(--color-text-muted); border-bottom: none; padding: 2px; }
-  .st-note { margin-top: var(--sp-2); }
+  .st-note { margin-top: 10px; font-size: var(--fs-status); line-height: 1.6; }
   .st-msg { color: var(--color-text-muted); font-size: var(--fs-label); padding: var(--sp-4) 0; }
   /* Wide screens: schedule on the left, standings on the right (sticky, scrolls on its own) */
+  @media (min-width: 600px) {
+    .wrap, .banner-bar .in, .banner-in { padding-left: var(--sp-10); padding-right: var(--sp-10); }
+  }
   @media (min-width: 1200px) {
-    .wrap { max-width: 1240px; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--sp-6); align-items: start; }
-    .banner-in { max-width: 1240px; }
-    .standings { margin-top: var(--sp-4); position: sticky; top: var(--sp-4); max-height: calc(100vh - 32px); overflow-y: auto; }
+    .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--sp-6) var(--sp-8); align-items: start; }
+    .standings { margin-top: var(--banner-gap); position: sticky; top: var(--sp-4); max-height: calc(100vh - 32px); overflow-y: auto; }
     /* Keep the FAQ in the left column under the schedule; the sticky standings spans both rows
        so it never slides over the FAQ while scrolling. */
     .main { grid-column: 1; grid-row: 1; }
@@ -253,48 +278,51 @@
   }
 
   /* ===== FAQ: static HTML so search engines and AI assistants can read it without JS ===== */
-  .faq { background: var(--color-surface); border-radius: var(--r-lg); padding: var(--sp-4); margin-top: var(--sp-6); }
-  .faq > h2 { font-size: var(--fs-team); margin: 0 0 var(--sp-2); }
+  .faq { background: var(--color-surface); border: 1px solid var(--color-divider); border-radius: var(--r-md); padding: var(--sp-5); margin-top: var(--sp-6); }
+  .faq > h2 { font: 600 var(--fs-h2)/1.4 var(--font-ui); margin: 0 0 var(--sp-3); }
   .faq details { border-top: 1px solid var(--color-divider); }
-  .faq summary { cursor: pointer; padding: var(--sp-3) 0; min-height: 32px; }
-  .faq summary::marker { color: var(--color-primary); }
-  .faq summary:hover { color: var(--color-primary); }
-  .faq summary h3 { display: inline; font-size: var(--fs-body); font-weight: 600; margin: 0; }
+  .faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); min-height: 50px; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; color: var(--color-text-muted); font-size: 20px; font-weight: 400; flex: none; transition: transform var(--dur-base) var(--ease-out); }
+  .faq details[open] summary::after { transform: rotate(45deg); }
+  @media (prefers-reduced-motion: reduce) { .faq summary::after { transition: none; } }
+  .faq summary h3 { display: inline; font-size: var(--fs-button); font-weight: 600; margin: 0; }
   .faq details > :not(summary) { margin: 0 0 var(--sp-3); }
-  .faq p, .faq li { font-size: var(--fs-label); }
+  .faq p, .faq li { font-size: var(--fs-label); color: var(--color-text-muted); }
   .faq ul { padding-left: 1.2em; }
   .faq .faq-table { width: 100%; border-collapse: collapse; font-size: var(--fs-label); }
   .faq .faq-table th, .faq .faq-table td { text-align: left; vertical-align: top; padding: var(--sp-2); border-bottom: 1px solid var(--color-divider); }
   .faq .faq-table th { color: var(--color-text-muted); font-weight: 600; white-space: nowrap; }
   .faq .faq-table td:first-child, .faq .faq-table td:last-child { white-space: nowrap; }   /* sport name / tracking type stay on one line */
   .faq a { color: inherit; }
-  .faq .faq-meta { margin: var(--sp-3) 0 0; }
+  .faq .faq-meta { margin: 10px 0 0; font-size: var(--fs-status); line-height: 1.6; }
   @media (hover: none) and (pointer: coarse) { .faq summary { min-height: 44px; } }
 
   /* ===== Filter dialog ===== */
   dialog.filters { width: min(760px, calc(100vw - 32px)); max-height: 85vh; padding: 0; overflow: hidden;
-    background: var(--color-surface); color: var(--color-text); border: none; border-radius: var(--r-xl); }
+    background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-divider); border-radius: var(--r-lg);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, .18); }
   dialog.filters::backdrop { background: var(--color-scrim); }
   .dlg-head { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-4) var(--sp-6);
     border-bottom: 1px solid var(--color-divider); }
-  .dlg-head h2 { font-size: 20px; margin: 0; }
+  .dlg-head h2 { font: 600 18px var(--font-ui); margin: 0; }
   .dlg-body { padding: var(--sp-1) var(--sp-6) var(--sp-6); overflow-y: auto; max-height: calc(85vh - 77px); }
   .dlg-actions { display: flex; gap: var(--sp-2); align-items: center; }
   /* "完成" is greyed out and unclickable until something changes */
-  #closeFilters:disabled { background: var(--color-surface-2); border-color: var(--color-divider); color: var(--color-text-muted); opacity: 1; cursor: not-allowed; }
+  #closeFilters:disabled { background: var(--color-surface-2); border-color: var(--color-surface-2); color: var(--color-text-muted); opacity: 1; cursor: not-allowed; filter: none; }
   .settings-btns { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
-  .fsection { background: var(--color-surface-2); border-radius: var(--r-lg); padding: var(--sp-3) var(--sp-4) var(--sp-4); margin-top: var(--sp-4); }
-  .fsection h3 { font-size: var(--fs-label); margin: 0; color: var(--color-text-muted); }
+  /* Sections are separated by hairlines, not nested boxes */
+  .fsection { padding: var(--sp-4) 0 0; margin-top: var(--sp-4); border-top: 1px solid var(--color-divider); }
+  .fsection h3 { font: 500 var(--fs-caption) var(--font-label); margin: 0; color: var(--color-text-muted); }
   .top-sections { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
-  .top-sections .fsection { margin-top: var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-2); }
+  .top-sections .fsection { margin-top: 0; border-top: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
   .top-sections .fgroup { margin-top: 0; }
   .top-sections #settingsMsg:empty { display: none; }
   .win-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); font-size: var(--fs-label); }
   @media (max-width: 599px) { .top-sections { grid-template-columns: 1fr; gap: 0; } }
-  .sport-tabs { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-top: var(--sp-5); }
-  .sport-tab { background: none; border-color: transparent; color: var(--color-text-muted); }
-  .sport-tab:hover { color: var(--color-text); border-color: var(--color-divider); }
-  .sport-tab.active { background: var(--color-secondary); border-color: var(--color-secondary); color: var(--color-on-secondary); }
+  .sport-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--sp-5); padding-top: var(--sp-4); border-top: 1px solid var(--color-divider); }
+  .sport-tab { transition: background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out); }
+  .sport-tab.active { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
   .sport-panel { display: none; margin-top: var(--sp-3); }
   .sport-panel.active { display: block; }
   .fgroup { margin-top: var(--sp-3); }
@@ -302,26 +330,26 @@
   .fgroup .ftitle { font-size: var(--fs-label); font-weight: 600; margin-bottom: var(--sp-2); }
   .chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
   .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; border: 1px solid var(--color-outline);
-    background: var(--color-surface); border-radius: var(--r-full); padding: 0 var(--sp-3); font-size: var(--fs-label);
+    background: transparent; border-radius: var(--r-full); padding: 0 var(--sp-3); font-size: var(--fs-label);
     cursor: pointer; user-select: none; }
-  .chip input { margin: 0; accent-color: var(--color-secondary); }
-  .chip.on { background: var(--color-secondary-container); border-color: var(--color-secondary); color: var(--color-on-secondary-container); }
+  .chip input { margin: 0; accent-color: var(--color-primary); }
+  .chip.on { background: var(--color-surface-2); border-color: var(--color-text); font-weight: 600; }
   .chip img { width: 18px; height: 18px; object-fit: contain; }
   .chip .rank { color: var(--color-text-muted); font-size: var(--fs-micro); font-variant-numeric: tabular-nums; }
   .chip .hint { color: inherit; opacity: .75; }
   .chip .x { border: none; background: none; min-height: 32px; min-width: 32px; padding: 0; margin-right: -8px;
     color: inherit; font-size: var(--fs-label); line-height: 1; border-radius: var(--r-full); }
-  .chip .x:hover { color: var(--color-primary); }
-  .picker { background: var(--color-surface); border-radius: var(--r-md); padding: var(--sp-3); margin-top: var(--sp-2); }
+  .chip .x:hover { color: var(--color-text); }
+  .picker { margin-top: var(--sp-2); }
   .picker-box summary { cursor: pointer; user-select: none; min-height: 32px; display: list-item; }
-  .picker-box summary:hover { color: var(--color-primary); }
-  .picker-box summary::marker { color: var(--color-primary); }
+  .picker-box summary:hover { color: var(--color-text); }
+  .picker-box summary::marker { color: var(--color-text-muted); }
   .search-toggle { width: 44px; padding: 0; margin-left: auto; display: inline-flex; align-items: center; justify-content: center; flex: none; }
   .search-toggle .ico { margin-right: 0; }
-  .search-toggle.on { background: var(--color-secondary); border-color: var(--color-secondary); color: var(--color-on-secondary); }
+  .search-toggle.on { background: var(--color-surface-2); border-color: var(--color-text); }
   .pick-search { width: 100%; min-height: 44px; margin-bottom: var(--sp-3); padding: 0 var(--sp-4); font-size: 16px; font-family: inherit;   /* 16px stops iPhone zooming in */
     color: var(--color-text); background: var(--color-surface); border: 1px solid var(--color-outline); border-radius: var(--r-full); }
-  .pick-search:focus { outline: 2px solid var(--color-secondary); outline-offset: -1px; }
+  .pick-search:focus { outline: 2px solid var(--color-focus); outline-offset: -1px; }
   .pick-search[hidden] { display: none; }
   .chip .group { margin-left: auto; color: var(--color-text-muted); font-size: var(--fs-micro); padding-left: var(--sp-2); white-space: nowrap; }
   .chip.on .group { color: inherit; opacity: .75; }
@@ -343,12 +371,11 @@
   @media (pointer: coarse) {
     .chip, .foot a.stats, .picker-box summary { min-height: 44px; }
     .chip .x { min-width: 44px; min-height: 44px; margin-right: -12px; }
-    button, select, .range input[type=date], .win-row select, .toolbar button, .settings-btns button, .sync button { min-height: var(--tap); }
+    button, select, .range input[type=date], .win-row select, .toolbar button, .settings-btns button { min-height: var(--tap); }
   }
   /* Phones: narrower pill buttons (16px -> 12px side padding) */
   @media (max-width: 599px) {
     button { padding: 0 var(--sp-3); }
-    .sync button { padding: 0 10px; }
     #openFilters .fb-label { display: none; }   /* icon + count only */
     #openFilters { padding: 0 var(--sp-4); }
     /* Date range: one full-width row, the two fields share the space, dates left-aligned */
@@ -359,8 +386,7 @@
     /* Filter pop-up: less nested padding, so names fit on one line */
     .dlg-head { padding: var(--sp-3) var(--sp-4); }
     .dlg-body { padding: var(--sp-1) var(--sp-3) var(--sp-4); }
-    .fsection { padding: var(--sp-3); }
-    .picker { background: none; padding: 0; }
+    .fsection { padding: var(--sp-3) 0 0; }
     /* Followed list and picker: one item per row, all the same width */
     .pick-bar { flex-wrap: nowrap; }
     .pick-bar select { flex: 1; min-width: 0; }
@@ -386,16 +412,16 @@
 </head>
 <body>
 <header class="banner">
-  <div class="banner-in top">
-    <div>
-      <h1>個人化運動賽程規劃工具</h1>
-      <p class="tagline">打造你的專屬賽程</p>
-      <div class="sub" id="windowText"></div>
-    </div>
+  <div class="banner-bar"><div class="in">
+    <h1>個人化運動賽程規劃工具</h1>
     <div class="sync">
       <span id="updated">尚未載入</span>
-      <button id="refresh">↻ 更新</button>
+      <button id="refresh">更新</button>
     </div>
+  </div></div>
+  <div class="banner-in">
+    <p class="tagline"><span class="a">打造你的</span><span class="b">專屬賽程</span></p>
+    <div class="sub" id="windowText"></div>
   </div>
 </header>
 <div class="wrap">
@@ -516,7 +542,7 @@
   <details>
     <summary><h3>英超 2026–27 賽季的賽程看得到嗎？</h3></summary>
     <p>看得到。追蹤球隊後，可以自己選日期區間（最長 62 天），查看已經公布的賽程，例如整個月的英超、盃賽和歐洲賽事。</p>
-    <p>比賽延期或改時間時，按上方的「↻ 更新」或重新打開頁面，就會顯示最新的時間。</p>
+    <p>比賽延期或改時間時，按上方的「更新」或重新打開頁面，就會顯示最新的時間。</p>
   </details>
 
   <details>
@@ -1024,7 +1050,7 @@ const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
 const STORE_KEY = 'matchSchedule.v2';   // localStorage key name, not a secret  gitleaks:allow
 const EVENTS_KEY = 'matchSchedule.events.';     // + source: cached schedule of one sport
 const STANDINGS_KEY = 'matchSchedule.standings';
-// How long fetched data counts as fresh. "↻ 更新" always fetches.
+// How long fetched data counts as fresh. "更新" always fetches.
 const FRESH_MS = 15 * 60 * 1000;          // teams with a match in the next FRESH_AHEAD_MS, and tennis
 const FRESH_AHEAD_MS = 14 * 24 * 3600 * 1000;
 const FRESH_IDLE_MS = 24 * 3600 * 1000;   // teams with nothing coming up, and the F1 calendar
@@ -1039,6 +1065,8 @@ const ESPN_STANDINGS = 'https://site.api.espn.com/apis/v2/sports';
 const tw = (ms) => new Date(ms + TW_OFFSET_MS);
 const pad = (n) => String(n).padStart(2, '0');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Crest / flag image; only https addresses are used (data or imported settings could hold anything else).
+const logoImg = (u) => /^https:\/\//i.test(String(u ?? '')) ? `<img src="${esc(u)}" alt="" loading="lazy">` : '';
 
 // Longest custom range allowed (one tab per day, so keep it manageable).
 const MAX_RANGE_DAYS = 62;
@@ -1446,7 +1474,7 @@ function renderSoon() {
   renderTimer ??= setTimeout(() => { renderTimer = null; render(); }, 200);
 }
 
-// Fetch what is out of date; `force` ("↻ 更新") fetches everything.
+// Fetch what is out of date; `force` ("更新") fetches everything.
 // Each sport shows up on its own, and one that fails does not hold back the others.
 let refreshAgain = false;
 async function refresh(force = false) {
@@ -1480,7 +1508,7 @@ async function refresh(force = false) {
     }
   } finally {
     state.loading = false;
-    btn.disabled = false; btn.textContent = '↻ 更新';
+    btn.disabled = false; btn.textContent = '更新';
     render();
   }
   if (refreshAgain) { refreshAgain = false; refresh(); }
@@ -1584,7 +1612,7 @@ async function applySettings(d) {
 // Rendering: filter pop-up
 // =====================================================================
 function chip(group, value, label, checked, logo = '', sport = '', rank = null, groupLabel = '') {
-  const img = logo ? `<img src="${esc(logo)}" alt="" loading="lazy">` : '';
+  const img = logoImg(logo);
   const r = rank != null ? `<span class="rank">#${esc(rank)}</span>` : '';
   return `<label class="chip ${checked ? 'on' : ''}"><input type="checkbox" data-group="${group}" data-sport="${sport}" value="${esc(value)}" ${checked ? 'checked' : ''}>${img}${r}${esc(label)}${groupLabel ? `<span class="group">${esc(groupLabel)}</span>` : ''}</label>`;
 }
@@ -1704,7 +1732,7 @@ function renderFilters() {
     const list = cfg.ranked ? items : items.sort(byName);
     document.getElementById(`${tab}-tracked`).classList.toggle('tracked-empty', !list.length);
     document.getElementById(`${tab}-tracked`).innerHTML = list.length
-      ? list.map(t => `<span class="chip on">${t.logo ? `<img src="${esc(t.logo)}" alt="" loading="lazy">` : ''}${esc(t.name)}<span class="hint">${esc(GROUP_NAMES[t.source][t.group] || '')}</span><button class="x" data-remove="${esc(t.id)}" data-sport="${t.source}" title="移除">✕</button></span>`).join('')
+      ? list.map(t => `<span class="chip on">${logoImg(t.logo)}${esc(t.name)}<span class="hint">${esc(GROUP_NAMES[t.source][t.group] || '')}</span><button class="x" data-remove="${esc(t.id)}" data-sport="${t.source}" title="移除">✕</button></span>`).join('')
       : `<span class="hint">目前沒有追蹤任何${cfg.what}，請從下方選擇。</span>`;
     const pick = state.pick[tab];
     const options = (entries, chosen) => entries.map(([k, v]) => `<option value="${k}" ${k === chosen ? 'selected' : ''}>${esc(v)}</option>`).join('');
@@ -1790,7 +1818,7 @@ function renderVersus(e) {
   const hasWinner = finished && (e.home.winner || e.away.winner);
   // Finished soccer / NFL match with no winner flag = draw: both sides get "和" where "勝" would be.
   const isDraw = finished && !hasWinner && FOLLOW[e.kind]?.draws && showScore;
-  const logo = (s) => s.logo ? `<img src="${esc(s.logo)}" alt="" loading="lazy">` : '';
+  const logo = (s) => logoImg(s.logo);
   // Tennis shows games per set (tiebreak points as superscript); other sports show one score.
   const pts = (s) => {
     if (!showScore) return '<div class="pts"></div>';
@@ -1839,7 +1867,7 @@ function render() {
   if (!followCount() && state.filters.f1On) notices.push('還沒有追蹤任何球隊或選手，請按「篩選器」選擇，也可以在那裡設定開賽時間。');
   if (state.settingsUnsaved) notices.push('這個瀏覽器無法儲存設定，關閉頁面後追蹤清單可能會不見。請到「篩選器」匯出設定備份。');
   if (state.eventsUnsaved.size) notices.push('這個瀏覽器的儲存空間不足，有些賽程沒有存下來，下次開啟會重新下載。你的設定不受影響。');
-  if (state.errors.length) notices.push(`部分資料載入失敗：${[...new Set(state.errors)].join('、')}。顯示的可能是上次的資料，請稍後再按上方的「↻ 更新」。`);
+  if (state.errors.length) notices.push(`部分資料載入失敗：${[...new Set(state.errors)].join('、')}。顯示的可能是上次的資料，請稍後再按上方的「更新」。`);
   document.getElementById('notices').innerHTML = notices.map(n => `<div class="notice">${esc(n)}</div>`).join('');
 
   // Whole range: used for the summary line and the per-tab counts.
@@ -1870,6 +1898,16 @@ function render() {
       <span class="d">${tw(day).getUTCMonth() + 1}/${tw(day).getUTCDate()}</span><span class="n">${day === today ? '今天' : fmtWeekday(day)}・${n} 場</span></button>`);
   }
   document.getElementById('tabs').innerHTML = tabs.join('');
+  // First render: if the selected day (usually today) is outside the scrolling strip, scroll the strip
+  // sideways so it is visible. Only once, so later re-renders never undo the visitor's own scrolling.
+  if (!state.tabsPlaced) {
+    const strip = document.getElementById('tabs'), act = strip.querySelector('.tab.active');
+    if (act) {
+      const s = strip.getBoundingClientRect(), r = act.getBoundingClientRect();
+      if (r.left < s.left || r.right > s.right) strip.scrollLeft += r.left - s.left - 16;
+      state.tabsPlaced = true;
+    }
+  }
 
   // Selected day only.
   const dayItems = shown.filter(e => e.start >= state.selectedDay && e.start < state.selectedDay + DAY_MS);
@@ -1886,7 +1924,7 @@ function render() {
 // =====================================================================
 // Standings sidebar
 // =====================================================================
-// View choice is remembered; data is kept for FRESH_STANDINGS_MS, also across visits ("↻ 更新" clears it).
+// View choice is remembered; data is kept for FRESH_STANDINGS_MS, also across visits ("更新" clears it).
 const stView = { sport: null, soccer: null, nba: 'east', mlb: 'al', nfl: 'afc', tennis: 'atp', f1: 'drivers', ...(stored.standingsView || {}) };
 const STANDINGS_TABS = { soccer: '足球', nba: '籃球', mlb: '棒球', nfl: '美式足球', tennis: '網球', f1: 'F1' };
 const stCache = {};   // key -> rows array, or null when loading failed
@@ -2007,7 +2045,7 @@ function renderStandings() {
   }
   if (rows instanceof Promise) return;   // still loading
   if (rows === null || !rows.length) {
-    box.innerHTML = '<div class="st-msg">排名載入失敗，請按上方的「↻ 更新」再試一次。</div>'; note.textContent = '';
+    box.innerHTML = '<div class="st-msg">排名載入失敗，請按上方的「更新」再試一次。</div>'; note.textContent = '';
     return;
   }
   // Followed teams / players are highlighted.
@@ -2023,7 +2061,7 @@ function renderStandings() {
   box.innerHTML = `<table class="st-table"><thead><tr>${head.map((h, i) => `<th class="${i === 1 ? 'nm' : ''}">${esc(h)}</th>`).join('')}</tr></thead><tbody>${
     shown.map(r => r === null
       ? `<tr class="gap"><td colspan="${head.length}">⋯</td></tr>`
-      : `<tr class="${mine(r) ? 'mine' : ''}"><td class="rk">${esc(r.rank)}</td><td class="nm" title="${esc(r.full || r.name)}">${r.logo ? `<img src="${esc(r.logo)}" alt="" loading="lazy">` : ''}${r.color ? `<span class="tdot" style="background:#${r.color}"></span>` : ''}${esc(r.name)}</td>${
+      : `<tr class="${mine(r) ? 'mine' : ''}"><td class="rk">${esc(r.rank)}</td><td class="nm" title="${esc(r.full || r.name)}">${logoImg(r.logo)}${r.color ? `<span class="tdot" style="background:#${r.color}"></span>` : ''}${esc(r.name)}</td>${
           r.cols.map(c => `<td>${esc(c)}</td>`).join('')}<td class="st-pts">${esc(r.pts)}</td></tr>`).join('')
   }</tbody></table>`;
   note.textContent = `資料：${STANDINGS_SOURCE[sport]}${rows.note ? `・${rows.note}` : ''}${followKey ? '・底色標示的是你追蹤的' + FOLLOW[sport].what : ''}`;

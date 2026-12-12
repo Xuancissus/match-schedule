@@ -36,7 +36,7 @@
   - 網球顯示每盤比分和搶七
   - 進行中、時間未定、對手退賽等狀態用文字標示
 - **積分榜**：足球各聯賽（國家隊沒有積分榜）、NBA 東西區、MLB 美聯／國聯、NFL AFC／NFC、ATP／WTA 前 20、F1 車手與車隊。你追蹤的隊伍和選手會被標亮。
-- **省流量**：開過的資料會先存在瀏覽器裡，重複開啟時畫面馬上出來，只有比賽進行中、剛結束或資料過期才重新下載。按「↻ 更新」一律抓最新資料。
+- **省流量**：開過的資料會先存在瀏覽器裡，重複開啟時畫面馬上出來，只有比賽進行中、剛結束或資料過期才重新下載。按「更新」一律抓最新資料。
 - **賽事數據**：已結束的比賽可以一鍵跳到 Google 的賽事卡片。
 - **常見問題**：頁面最下方有常見問題，說明台灣時間、追蹤球隊、國家隊、開賽時段、手機使用等。
 - **深淺色模式**：自動跟隨系統設定。手機上的按鈕和字級也調整過，方便點選和閱讀。
@@ -59,7 +59,7 @@
 |---|---|
 | 足球、NBA、MLB、NFL、網球賽程與排名、F1 排名 | ESPN 網站公開的資料介面（非官方 API） |
 | F1 賽程 | [Jolpica F1](https://github.com/jolpica/jolpica-f1)（社群維護的免費 API） |
-| 數字字體 | [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk)（Google Fonts） |
+| 字體 | [Inter](https://fonts.google.com/specimen/Inter)、[JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono)（Google Fonts） |
 
 資料是你的瀏覽器直接向上述來源抓取，不經過任何中間伺服器。
 
