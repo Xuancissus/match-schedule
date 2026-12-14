@@ -2,6 +2,11 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
+<!-- Security: Content Security Policy (GitHub Pages can't send headers, so it's set here).
+     Only these sources may load scripts, styles, fonts, images or data. Add a host here before using a new service. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://a.espncdn.com; connect-src 'self' https://site.api.espn.com https://api.jolpi.ca; object-src 'none'; base-uri 'self'; form-action 'none'">
+<!-- Don't tell other sites which page a visitor came from -->
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NBA、英超賽程表（台灣時間）｜個人化運動賽程規劃工具</title>
 <meta name="description" content="把 NBA、英超、MLB、NFL、網球、F1 的賽程換算成台灣時間，只列出你追蹤的球隊和方便看的時段。免費、不用註冊，手機也能用。">
@@ -32,7 +37,7 @@
   "operatingSystem": "Any (web browser)",
   "isAccessibleForFree": true,
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TWD" },
-  "dateModified": "2026-12-12"
+  "dateModified": "2026-12-14"
 }
 </script>
 <!-- Browser-tab icon: calendar drawn as inline SVG (ink body, vermilion header, one highlighted day) -->
@@ -552,10 +557,10 @@
       <li>iPhone：在 Safari 按「分享」→「加入主畫面」，之後點圖示就能直接打開。</li>
       <li>Android：在 Chrome 的選單選「加到主畫面」。</li>
     </ul>
-    <p>你選的球隊和時段只存在自己的瀏覽器裡，不會傳到其他地方。</p>
+    <p>你選的球隊和時段只存在自己的瀏覽器裡，不用註冊。</p>
   </details>
 
-  <p class="hint faq-meta">本工具為個人製作的非官方工具，與各聯盟、球隊或選手無關。內容確認日期：2026-12-07</p>
+  <p class="hint faq-meta">本工具為個人製作的非官方工具，與各聯盟、球隊或選手無關。內容確認日期：2026-12-14</p>
 </section>
 </div>
 
@@ -2017,7 +2022,7 @@ const STANDINGS_HEAD = {
   tennis: ['#', '選手', '積分'],
   f1: ['#', '名字', '積分'],
 };
-const STANDINGS_SOURCE = { soccer: 'ESPN・本季', nba: 'ESPN・本季', mlb: 'ESPN・本季', nfl: 'ESPN・本季', tennis: 'ESPN・最新世界排名', f1: 'ESPN・本季' };
+const STANDINGS_SOURCE = { soccer: '本季', nba: '本季', mlb: '本季', nfl: '本季', tennis: '最新世界排名', f1: '本季' };
 
 function renderStandings() {
   const sports = standingsSports();
