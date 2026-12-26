@@ -1459,8 +1459,11 @@ const f1YearIsStale = (y, now) => !state.fetchAt.f1[y] || rangeOutsideCover('f1'
 async function updateTeam(source, team) {
   const { list, complete, loaded, failed, unsure } = await fetchTeamSchedule(source, team);
   if (!follows(FOLLOW[source].key, team.id)) return;   // unfollowed while loading
-  // New lists replace the old ones, so cancelled fixtures disappear. Matches from a request that failed stay.
-  const base = state[source].filter(e => (e.home.id !== team.id && e.away.id !== team.id) || !(complete || loaded[e.part]));
+  // New lists replace the old ones, so cancelled fixtures disappear. Matches from a request that failed stay,
+  // and so do started soccer matches: they move from the fixtures request to the results request.
+  const now = Date.now();
+  const replaced = e => complete || (loaded[e.part] && (source !== 'soccer' || e.start > now));
+  const base = state[source].filter(e => (e.home.id !== team.id && e.away.id !== team.id) || !replaced(e));
   state[source] = mergeById(base, list);
   if (failed) {
     // Some matches are missing: say so, and do not let this count as up to date.
@@ -1974,12 +1977,10 @@ function saveStandings(key, rows) {
   stSaved[key] = { at: Date.now(), rows };
   try { localStorage.setItem(STANDINGS_KEY, JSON.stringify(stSaved)); } catch {}
 }
-// Coming back later: try failed tables again, and replace the table on screen once newer data has arrived.
+// Coming back later or opening another table: try failed tables again, and replace the table on screen once newer data has arrived.
 function updateStandings(now) {
   for (const k of Object.keys(stCache)) if (stCache[k] === null) delete stCache[k];
   const key = standingsKey(stView.sport);
-  // Tables not on screen are simply fetched again when someone opens them
-  for (const k of Object.keys(stSaved)) if (k !== key && now - stSaved[k].at >= FRESH_STANDINGS_MS) { delete stSaved[k]; delete stCache[k]; }
   if (!Array.isArray(stCache[key]) || (stSaved[key] && now - stSaved[key].at < FRESH_STANDINGS_MS)) return;
   fetchStandings(key).then(r => {
     if (!r.length) return;
@@ -2365,16 +2366,16 @@ const saveStView = () => saveStore({ standingsView: stView });
 document.getElementById('stTabs').addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-st-sport]');
   if (!b) return;
-  stView.sport = b.dataset.stSport; saveStView(); renderStandings();
+  stView.sport = b.dataset.stSport; saveStView(); updateStandings(Date.now()); renderStandings();
 });
 document.getElementById('stSub').addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-st-sub]');
   if (!b) return;
-  stView[stView.sport] = b.dataset.stSub; saveStView(); renderStandings();
+  stView[stView.sport] = b.dataset.stSub; saveStView(); updateStandings(Date.now()); renderStandings();
 });
 document.getElementById('stSub').addEventListener('change', (ev) => {
   if (ev.target.id !== 'stSoccer') return;
-  stView.soccer = ev.target.value; saveStView(); renderStandings();
+  stView.soccer = ev.target.value; saveStView(); updateStandings(Date.now()); renderStandings();
 });
 
 // Coming back to a page that stayed open (another app or tab in between): move on to the new day and
