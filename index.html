@@ -1215,7 +1215,7 @@ function cleanFilters(raw) {
   const f = { ...DEFAULT_FILTERS, ...(raw && typeof raw === 'object' ? raw : {}) };
   return {
     f1On: f.f1On === true,
-    f1Cats: (Array.isArray(f.f1Cats) ? f.f1Cats : DEFAULT_FILTERS.f1Cats).filter(c => Object.hasOwn(F1_CATEGORIES, c)),
+    f1Cats: (Array.isArray(f.f1Cats) ? f.f1Cats : DEFAULT_FILTERS.f1Cats).filter(c => Object.keys(F1_CATEGORIES).includes(c)),
     winStart: snapWin(f.winStart),   // older free-form times are snapped to 30-minute steps
     winEnd: snapWin(f.winEnd),
   };
@@ -1296,8 +1296,10 @@ async function fetchTeamSchedule(source, team) {
   if (results.every(r => r.status !== 'fulfilled')) throw new Error(team.name);
   return {
     list: results.flatMap(r => r.status === 'fulfilled' ? (r.value.events || []) : []).map(e => normalizeTeamGame(e, source)),
-    // 400 / 404 = this season part does not exist (yet), which is an answer and not a failure
-    complete: results.every(r => r.status === 'fulfilled' || [400, 404].includes(r.reason?.status)),
+    complete: results.every(r => r.status === 'fulfilled'),
+    // Worth telling the visitor? A season part that is not published yet may answer 400 / 404. For sports with
+    // season types the browser may not even be allowed to read that answer (no status), so that is not reported.
+    failed: results.some(r => r.status !== 'fulfilled' && ![400, 404].includes(r.reason?.status) && (r.reason?.status || source === 'soccer')),
   };
 }
 
@@ -1451,12 +1453,12 @@ function tennisIsStale(now) {
 const f1YearIsStale = (y, now) => !state.fetchAt.f1[y] || rangeOutsideCover('f1') || now - state.fetchAt.f1[y] >= FRESH_IDLE_MS;
 
 async function updateTeam(source, team) {
-  const { list, complete } = await fetchTeamSchedule(source, team);
+  const { list, complete, failed } = await fetchTeamSchedule(source, team);
   if (!follows(FOLLOW[source].key, team.id)) return;   // unfollowed while loading
   // A team's new list replaces its old one, so cancelled fixtures disappear. Without all of it, only add.
   const base = complete ? state[source].filter(e => e.home.id !== team.id && e.away.id !== team.id) : state[source];
   state[source] = mergeById(base, list);
-  if (!complete) {
+  if (failed) {
     // Some matches are missing: say so, and do not let this count as up to date.
     state.errors.push(team.name);
     delete state.fetchAt[source][team.id];
@@ -1968,6 +1970,18 @@ function saveStandings(key, rows) {
   stSaved[key] = { at: Date.now(), rows };
   try { localStorage.setItem(STANDINGS_KEY, JSON.stringify(stSaved)); } catch {}
 }
+// Coming back later: try failed tables again, and replace the table on screen once newer data has arrived.
+function updateStandings(now) {
+  for (const k of Object.keys(stCache)) if (stCache[k] === null) delete stCache[k];
+  const key = standingsKey(stView.sport);
+  if (!Array.isArray(stCache[key]) || (stSaved[key] && now - stSaved[key].at < FRESH_STANDINGS_MS)) return;
+  fetchStandings(key).then(r => {
+    if (!r.length) return;
+    stCache[key] = r; saveStandings(key, r);
+    if (standingsKey(stView.sport) === key) renderStandings();
+  }, () => {});   // the older table stays
+}
+
 function clearStandings() {
   for (const k of Object.keys(stCache)) delete stCache[k];
   for (const k of Object.keys(stSaved)) delete stSaved[k];
@@ -2147,7 +2161,7 @@ function applyDate(id) {
 for (const id of ['rangeStart', 'rangeEnd']) {
   const el = document.getElementById(id);
   // Open the calendar on any click (otherwise desktop Chrome edits the hidden text instead)
-  el.addEventListener('click', () => { try { el.showPicker(); } catch (_) {} });
+  el.addEventListener('click', () => { typingDate = null; try { el.showPicker(); } catch (_) {} });
   el.addEventListener('input', syncDateText);
   // Typing fires 'change' on every key, so typed dates wait for Enter or for leaving the field
   el.addEventListener('keydown', (ev) => {
@@ -2370,9 +2384,10 @@ document.addEventListener('visibilitychange', () => {
     // Only the default week moves along; dates the visitor chose stay
     if (state.rangeStart === start && state.rangeEnd === end) [state.rangeStart, state.rangeEnd] = defaultRange(now);
     if ((onToday && today <= state.rangeEnd) || state.selectedDay < state.rangeStart) state.selectedDay = today;
+    state.tabsPlaced = false;   // scroll the day tabs to the new day
   }
   lastDay = today; lastCheck = now;
-  for (const k of Object.keys(stSaved)) if (now - stSaved[k].at >= FRESH_STANDINGS_MS) { delete stSaved[k]; delete stCache[k]; }
+  updateStandings(now);
   refresh();
 });
 
