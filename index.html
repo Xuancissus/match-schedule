@@ -1295,11 +1295,15 @@ async function fetchTeamSchedule(source, team) {
   const results = await Promise.allSettled(FOLLOW[source].teamUrls(team.id).map(getJSON));
   if (results.every(r => r.status !== 'fulfilled')) throw new Error(team.name);
   return {
-    list: results.flatMap(r => r.status === 'fulfilled' ? (r.value.events || []) : []).map(e => normalizeTeamGame(e, source)),
+    // `part` = which request a match came from, so a failed one does not touch the matches it brought earlier
+    list: results.flatMap((r, part) => r.status === 'fulfilled' ? (r.value.events || []).map(e => ({ ...normalizeTeamGame(e, source), part })) : []),
     complete: results.every(r => r.status === 'fulfilled'),
+    loaded: results.map(r => r.status === 'fulfilled'),
     // Worth telling the visitor? A season part that is not published yet may answer 400 / 404. For sports with
-    // season types the browser may not even be allowed to read that answer (no status), so that is not reported.
+    // season types the browser may not even be allowed to read that answer (no status): not reported, only
+    // asked again sooner (`unsure`).
     failed: results.some(r => r.status !== 'fulfilled' && ![400, 404].includes(r.reason?.status) && (r.reason?.status || source === 'soccer')),
+    unsure: results.some(r => r.status !== 'fulfilled' && !r.reason?.status),
   };
 }
 
@@ -1442,7 +1446,7 @@ function teamIsStale(source, team, now) {
   const events = teamEvents(source, team.id);
   if (hasOpenMatch(events, now)) return true;
   const soon = events.some(e => e.start > now && e.start <= now + FRESH_AHEAD_MS);
-  return now - at >= (soon ? FRESH_MS : FRESH_IDLE_MS);
+  return now - Math.abs(at) >= (soon || at < 0 ? FRESH_MS : FRESH_IDLE_MS);
 }
 
 function tennisIsStale(now) {
@@ -1453,10 +1457,10 @@ function tennisIsStale(now) {
 const f1YearIsStale = (y, now) => !state.fetchAt.f1[y] || rangeOutsideCover('f1') || now - state.fetchAt.f1[y] >= FRESH_IDLE_MS;
 
 async function updateTeam(source, team) {
-  const { list, complete, failed } = await fetchTeamSchedule(source, team);
+  const { list, complete, loaded, failed, unsure } = await fetchTeamSchedule(source, team);
   if (!follows(FOLLOW[source].key, team.id)) return;   // unfollowed while loading
-  // A team's new list replaces its old one, so cancelled fixtures disappear. Without all of it, only add.
-  const base = complete ? state[source].filter(e => e.home.id !== team.id && e.away.id !== team.id) : state[source];
+  // New lists replace the old ones, so cancelled fixtures disappear. Matches from a request that failed stay.
+  const base = state[source].filter(e => (e.home.id !== team.id && e.away.id !== team.id) || !(complete || loaded[e.part]));
   state[source] = mergeById(base, list);
   if (failed) {
     // Some matches are missing: say so, and do not let this count as up to date.
@@ -1464,7 +1468,7 @@ async function updateTeam(source, team) {
     delete state.fetchAt[source][team.id];
     return;
   }
-  state.fetchAt[source][team.id] = Date.now();
+  state.fetchAt[source][team.id] = unsure ? -Date.now() : Date.now();   // negative = a part may be missing
   state.fullIds.add(team.id);
 }
 
@@ -1974,6 +1978,8 @@ function saveStandings(key, rows) {
 function updateStandings(now) {
   for (const k of Object.keys(stCache)) if (stCache[k] === null) delete stCache[k];
   const key = standingsKey(stView.sport);
+  // Tables not on screen are simply fetched again when someone opens them
+  for (const k of Object.keys(stSaved)) if (k !== key && now - stSaved[k].at >= FRESH_STANDINGS_MS) { delete stSaved[k]; delete stCache[k]; }
   if (!Array.isArray(stCache[key]) || (stSaved[key] && now - stSaved[key].at < FRESH_STANDINGS_MS)) return;
   fetchStandings(key).then(r => {
     if (!r.length) return;
@@ -2161,7 +2167,7 @@ function applyDate(id) {
 for (const id of ['rangeStart', 'rangeEnd']) {
   const el = document.getElementById(id);
   // Open the calendar on any click (otherwise desktop Chrome edits the hidden text instead)
-  el.addEventListener('click', () => { typingDate = null; try { el.showPicker(); } catch (_) {} });
+  el.addEventListener('click', () => { if (typingDate === id) applyDate(id); try { el.showPicker(); } catch (_) {} });
   el.addEventListener('input', syncDateText);
   // Typing fires 'change' on every key, so typed dates wait for Enter or for leaving the field
   el.addEventListener('keydown', (ev) => {
