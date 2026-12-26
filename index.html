@@ -37,7 +37,7 @@
   "operatingSystem": "Any (web browser)",
   "isAccessibleForFree": true,
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TWD" },
-  "dateModified": "2026-12-14"
+  "dateModified": "2026-12-26"
 }
 </script>
 <!-- Browser-tab icon: calendar drawn as inline SVG (ink body, vermilion header, one highlighted day) -->
@@ -434,9 +434,9 @@
 
   <div class="toolbar">
     <span class="range">
-      <label class="date-field"><input type="date" id="rangeStart" aria-label="開始日期" required><span class="date-text" id="rangeStartText"></span><svg class="ico cal" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></label>
+      <label class="date-field"><input type="date" id="rangeStart" min="2000-01-01" max="2099-12-31" aria-label="開始日期" required><span class="date-text" id="rangeStartText"></span><svg class="ico cal" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></label>
       <span>到</span>
-      <label class="date-field"><input type="date" id="rangeEnd" aria-label="結束日期" required><span class="date-text" id="rangeEndText"></span><svg class="ico cal" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></label>
+      <label class="date-field"><input type="date" id="rangeEnd" min="2000-01-01" max="2099-12-31" aria-label="結束日期" required><span class="date-text" id="rangeEndText"></span><svg class="ico cal" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></label>
     </span>
     <button id="thisWeek">回到本週</button>
     <span class="spacer"></span>
@@ -461,6 +461,7 @@
           <select id="winStart" data-win="winStart" aria-label="開賽時間從"></select>
           <span>到</span>
           <select id="winEnd" data-win="winEnd" aria-label="開賽時間到"></select>
+          <span class="hint" id="winAll" hidden>全天</span>
         </div>
       </section>
 
@@ -541,7 +542,7 @@
   <details>
     <summary><h3>可以只顯示不用熬夜的比賽嗎？</h3></summary>
     <p>可以。在篩選器的「開賽時間」設定你方便看的時段，以 30 分鐘為單位，預設是早上 06:00 到隔天凌晨 01:30（台灣時間）。</p>
-    <p>時段外的比賽不會列出來，上方會提示「另有幾場不在開賽時間內」，想看的話把時段放寬就好。</p>
+    <p>時段外的比賽不會列出來，上方會提示「另有幾場不在開賽時間內」，想看的話把時段放寬就好。兩個時間選成一樣，就是全天都顯示。</p>
   </details>
 
   <details>
@@ -901,7 +902,7 @@ const TENNIS_ROUNDS = {
   'Round of 128': '128 強', 'Round of 64': '64 強', 'Round of 32': '32 強', 'Round of 16': '16 強',
   'Quarterfinal': '8 強', 'Semifinal': '準決賽', 'Final': '決賽',
 };
-const TENNIS_STATUS = { STATUS_RETIRED: '對手退賽', STATUS_WALKOVER: '不戰而勝', STATUS_CANCELED: '取消' };
+const TENNIS_STATUS = { STATUS_RETIRED: '一方退賽', STATUS_WALKOVER: '一方棄權', STATUS_CANCELED: '取消' };
 
 // --- F1 -------------------------------------------------------------
 // F1 session keys from the Jolpica API -> [display name, filter category]
@@ -1104,6 +1105,7 @@ function inWindow(ms) {
   const d = tw(ms);
   const m = d.getUTCHours() * 60 + d.getUTCMinutes();
   const { winStart: a, winEnd: b } = state.filters;
+  if (a === b) return true;   // same start and end = the whole day
   // A window like 06:00–01:30 wraps past midnight; 09:00–23:00 does not.
   return a <= b ? m >= a && m <= b : m >= a || m <= b;
 }
@@ -1208,6 +1210,17 @@ const cleanFollowList = (list) => (Array.isArray(list) ? list : [])
   .filter(t => t && typeof t.id === 'string' && typeof t.name === 'string')
   .map(t => ({ id: t.id, name: LEGACY_NAMES[t.id] || t.name, group: String(t.group || t.league || ''), logo: String(t.logo || '') }));
 
+// Keep only filter values this version understands, whatever is in the browser's storage or an imported file.
+function cleanFilters(raw) {
+  const f = { ...DEFAULT_FILTERS, ...(raw && typeof raw === 'object' ? raw : {}) };
+  return {
+    f1On: f.f1On === true,
+    f1Cats: (Array.isArray(f.f1Cats) ? f.f1Cats : DEFAULT_FILTERS.f1Cats).filter(c => Object.hasOwn(F1_CATEGORIES, c)),
+    winStart: snapWin(f.winStart),   // older free-form times are snapped to 30-minute steps
+    winEnd: snapWin(f.winEnd),
+  };
+}
+
 const stored = loadStore();
 const cachedEvents = Object.fromEntries(EVENT_SOURCES.map(s => [s, loadEvents(s)]));
 // Older versions kept the schedules inside the settings; used once below, then moved out.
@@ -1249,12 +1262,8 @@ const state = {
   pick: Object.fromEntries(PICK_TABS.map(t => [t, initialPick(t,
     stored.pick?.[t]?.league ?? LEGACY_PICK[t]?.[0], stored.pick?.[t]?.division ?? LEGACY_PICK[t]?.[1])])),
   pickLists: Object.fromEntries(Object.keys(FOLLOW).map(s => [s, {}])),
-  filters: { ...DEFAULT_FILTERS, ...(stored.filters || {}) },
+  filters: cleanFilters(stored.filters),
 };
-// "showLate" was removed (the kickoff window replaces it); snap old free-form times to 30-minute steps.
-for (const k of ['showLate', 'types', 'nbaTypes']) delete state.filters[k];   // options that no longer exist
-state.filters.winStart = snapWin(state.filters.winStart);
-state.filters.winEnd = snapWin(state.filters.winEnd);
 const follows = (key, id, src = state) => src[key].some(t => t.id === id);
 const followCount = (src = state) => FOLLOW_KEYS.reduce((n, k) => n + src[k].length, 0);
 
@@ -1270,7 +1279,7 @@ if (legacyEvents.length) {
 // =====================================================================
 async function getJSON(url) {
   const res = await fetch(url, { cache: 'no-store' });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
   return res.json();
 }
 
@@ -1287,7 +1296,8 @@ async function fetchTeamSchedule(source, team) {
   if (results.every(r => r.status !== 'fulfilled')) throw new Error(team.name);
   return {
     list: results.flatMap(r => r.status === 'fulfilled' ? (r.value.events || []) : []).map(e => normalizeTeamGame(e, source)),
-    complete: results.every(r => r.status === 'fulfilled'),
+    // 400 / 404 = this season part does not exist (yet), which is an answer and not a failure
+    complete: results.every(r => r.status === 'fulfilled' || [400, 404].includes(r.reason?.status)),
   };
 }
 
@@ -1442,24 +1452,36 @@ const f1YearIsStale = (y, now) => !state.fetchAt.f1[y] || rangeOutsideCover('f1'
 
 async function updateTeam(source, team) {
   const { list, complete } = await fetchTeamSchedule(source, team);
+  if (!follows(FOLLOW[source].key, team.id)) return;   // unfollowed while loading
   // A team's new list replaces its old one, so cancelled fixtures disappear. Without all of it, only add.
   const base = complete ? state[source].filter(e => e.home.id !== team.id && e.away.id !== team.id) : state[source];
   state[source] = mergeById(base, list);
+  if (!complete) {
+    // Some matches are missing: say so, and do not let this count as up to date.
+    state.errors.push(team.name);
+    delete state.fetchAt[source][team.id];
+    return;
+  }
   state.fetchAt[source][team.id] = Date.now();
   state.fullIds.add(team.id);
 }
 
 async function updateTennis() {
   const from = state.rangeStart, to = state.rangeEnd + DAY_MS;
+  const asked = new Set(state.tennisPlayers.map(p => p.id));
   const tn = await fetchTennis(state.tennisPlayers, from, to);
   state.errors.push(...tn.failed);
   if (tn.allFailed) return false;
   // With one tour failed, keep what is known about it instead of replacing the period.
   const base = tn.failed.length ? state.tennis : state.tennis.filter(e => e.start < from || e.start >= to);
   state.tennis = mergeById(base, tn.list);
-  const c = state.cover.tennis;
-  state.cover.tennis = c && c.from <= to && c.to >= from ? { from: Math.min(c.from, from), to: Math.max(c.to, to) } : { from, to };
-  if (!tn.failed.length) state.fetchAt.tennis.all = Date.now();
+  // One tour failed, or a player was added while loading: not up to date, so the next refresh asks again.
+  if (tn.failed.length || state.tennisPlayers.some(p => !asked.has(p.id))) return true;
+  const c = state.cover.tennis, at = state.fetchAt.tennis.all, now = Date.now();
+  // Dates fetched a moment ago still count, with the older of the two times. Anything older is dropped.
+  const join = c && at && now - at < FRESH_MS && c.from <= to && c.to >= from && (from < c.from || to > c.to);
+  state.cover.tennis = join ? { from: Math.min(c.from, from), to: Math.max(c.to, to) } : { from, to };
+  state.fetchAt.tennis.all = join ? at : now;
   return true;
 }
 
@@ -1762,6 +1784,8 @@ function renderFilters() {
       .map(m => `<option value="${m}" ${m === f[k] ? 'selected' : ''}>${minToHM(m)}</option>`).join('');
   }
 
+  document.getElementById('winAll').hidden = f.winStart !== f.winEnd;
+
   // Sport tabs: show only the selected sport's panel.
   document.querySelectorAll('.sport-tab').forEach(b => {
     const on = b.dataset.sport === state.sportTab;
@@ -1858,14 +1882,12 @@ function renderItem(e) {
 
 function render() {
   renderStandings();   // sidebar tabs follow the followed sports
-  document.getElementById('rangeStart').value = toInputDate(state.rangeStart);
-  document.getElementById('rangeEnd').value = toInputDate(state.rangeEnd);
-  syncDateText();
+  showRangeDates();
   document.getElementById('updated').textContent = state.fetchedAt
     ? `更新於 ${fmtDate(state.fetchedAt)} ${fmtTime(state.fetchedAt)}`
     : '尚未載入';
   document.getElementById('windowText').textContent =
-    `開賽時間 ${minToHM(state.filters.winStart)}–${minToHM(state.filters.winEnd)}（台灣時間）`;
+    `開賽時間 ${state.filters.winStart === state.filters.winEnd ? '全天' : `${minToHM(state.filters.winStart)}–${minToHM(state.filters.winEnd)}`}（台灣時間）`;
 
   const notices = [];
   // With F1 off too, the empty list below already says this.
@@ -1919,7 +1941,9 @@ function render() {
   if (!dayItems.length) {
     const msg = !followCount() && !state.filters.f1On
       ? '還沒有追蹤任何球隊或選手。<br><button class="primary" onclick="document.getElementById(\'openFilters\').click()">開啟篩選器開始選擇</button>'
-      : (state.fetchedAt && !state.loading ? '這天沒有符合條件的比賽' : '載入中…');
+      : state.loading || (!state.fetchedAt && !state.errors.length) ? '載入中…'
+      : !state.fetchedAt ? '賽程載入失敗，請稍後再按上方的「更新」。'
+      : '這天沒有符合條件的比賽';
     document.getElementById('list').innerHTML = `<div class="empty">${msg}</div>`;
     return;
   }
@@ -1957,14 +1981,16 @@ function standingsSports() {
   return list.length ? list : all;
 }
 
+// Soccer table on screen: the visitor's own choice, else the league of the first followed team that has a table.
+// The default is worked out every time and never stored, so it changes along with the followed teams.
+function standingsLeague() {
+  if (STANDINGS_SOCCER[stView.soccer]) return stView.soccer;
+  return state.tracked.map(t => t.group).find(g => STANDINGS_SOCCER[g]) || 'eng.1';
+}
+
 // Key of the table currently chosen for a sport, e.g. "soccer:eng.1", "nba:east".
 function standingsKey(sport) {
-  if (sport === 'soccer') {
-    // Default: the league of the first followed team that has a table.
-    const own = state.tracked.map(t => t.group).find(g => STANDINGS_SOCCER[g]);
-    if (!STANDINGS_SOCCER[stView.soccer]) stView.soccer = own || 'eng.1';
-    return `soccer:${stView.soccer}`;
-  }
+  if (sport === 'soccer') return `soccer:${standingsLeague()}`;
   return `${sport}:${stView[sport]}`;
 }
 
@@ -2034,7 +2060,7 @@ function renderStandings() {
   const key = standingsKey(sport);
   document.getElementById('stSub').innerHTML = sport === 'soccer'
     ? `<select id="stSoccer" aria-label="選擇聯賽">${Object.entries(STANDINGS_SOCCER).map(([k, v]) =>
-        `<option value="${k}" ${k === stView.soccer ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`
+        `<option value="${k}" ${k === standingsLeague() ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>`
     : Object.entries(STANDINGS_SUB[sport]).map(([k, v]) =>
         `<button class="${k === stView[sport] ? 'on' : ''}" data-st-sub="${k}">${esc(v)}</button>`).join('');
 
@@ -2072,10 +2098,13 @@ function renderStandings() {
   note.textContent = `資料：${STANDINGS_SOURCE[sport]}${rows.note ? `・${rows.note}` : ''}${followKey ? '・底色標示的是你追蹤的' + FOLLOW[sport].what : ''}`;
 }
 
-// Apply a new date range (Taiwan-midnight timestamps). Swaps reversed dates and caps the length.
-function setRange(start, end) {
-  if (end < start) [start, end] = [end, start];
-  if (end - start > (MAX_RANGE_DAYS - 1) * DAY_MS) end = start + (MAX_RANGE_DAYS - 1) * DAY_MS;
+// Apply a new date range (Taiwan-midnight timestamps).
+// The date the visitor just picked (`picked`) always stays; the other one moves along when the two
+// would be reversed (same number of days as before) or too far apart (the longest range allowed).
+function setRange(start, end, picked = 'rangeStart') {
+  const days = state.rangeEnd - state.rangeStart, max = (MAX_RANGE_DAYS - 1) * DAY_MS;
+  const gap = end < start ? days : Math.min(end - start, max);
+  if (picked === 'rangeEnd') start = end - gap; else end = start + gap;
   state.rangeStart = start;
   state.rangeEnd = end;
   const today = dayStartOf(Date.now());
@@ -2098,20 +2127,35 @@ function syncDateText() {
     document.getElementById(id + 'Text').textContent = v ? v.replace(/-/g, '/') : '';
   }
 }
+// Put the applied dates into the fields, but leave a field alone while someone is typing in it.
+let typingDate = null;
+function showRangeDates() {
+  for (const [id, ms] of [['rangeStart', state.rangeStart], ['rangeEnd', state.rangeEnd]]) {
+    const el = document.getElementById(id), v = toInputDate(ms);
+    if (typingDate !== id && el.value !== v) el.value = v;
+  }
+  syncDateText();
+}
+// Use what is in a date field. An empty field (the iPhone picker's "Reset") or an impossible year is put back.
+function applyDate(id) {
+  typingDate = null;
+  const v = document.getElementById(id).value, year = Number(v.split('-')[0]);
+  const ms = year >= 2000 && year <= 2099 ? fromInputDate(v) : state[id];
+  if (ms === state[id]) { showRangeDates(); return; }
+  if (id === 'rangeStart') setRange(ms, state.rangeEnd, id); else setRange(state.rangeStart, ms, id);
+}
 for (const id of ['rangeStart', 'rangeEnd']) {
   const el = document.getElementById(id);
   // Open the calendar on any click (otherwise desktop Chrome edits the hidden text instead)
   el.addEventListener('click', () => { try { el.showPicker(); } catch (_) {} });
   el.addEventListener('input', syncDateText);
-  el.addEventListener('change', () => {
-    const s = document.getElementById('rangeStart').value, e = document.getElementById('rangeEnd').value;
-    if (s && e) setRange(fromInputDate(s), fromInputDate(e));
-    else {   // the iPhone picker's "Reset" empties the field: put the current dates back
-      document.getElementById('rangeStart').value = toInputDate(state.rangeStart);
-      document.getElementById('rangeEnd').value = toInputDate(state.rangeEnd);
-      syncDateText();
-    }
+  // Typing fires 'change' on every key, so typed dates wait for Enter or for leaving the field
+  el.addEventListener('keydown', (ev) => {
+    if (/^\d$/.test(ev.key) || ev.key === 'Backspace' || ev.key === 'Delete') typingDate = id;
+    else if (ev.key === 'Enter') applyDate(id);
   });
+  el.addEventListener('change', () => { if (typingDate !== id) applyDate(id); });
+  el.addEventListener('blur', () => { if (typingDate === id) applyDate(id); });
 }
 document.getElementById('tabs').addEventListener('click', (ev) => {
   const tab = ev.target.closest('.tab');
@@ -2189,10 +2233,7 @@ document.getElementById('importFile').addEventListener('change', async (ev) => {
     // Validate before using. Version 2 files only have soccer teams ("tracked").
     if (data.app !== 'match-schedule' || !Array.isArray(data.tracked)) throw new Error('bad file');
     for (const k of FOLLOW_KEYS) draft[k] = cleanFollowList(data[k]);
-    draft.filters = { ...DEFAULT_FILTERS, ...(data.filters || {}) };
-    for (const k of ['showLate', 'types', 'nbaTypes']) delete draft.filters[k];
-    draft.filters.winStart = snapWin(draft.filters.winStart);
-    draft.filters.winEnd = snapWin(draft.filters.winEnd);
+    draft.filters = cleanFilters(data.filters);
     settingsMsg(`已讀入 ${followCount(draft)} 個追蹤項目。按「完成」套用，按「取消」放棄。`);
     renderFilters();
   } catch {
@@ -2314,6 +2355,25 @@ document.getElementById('stSub').addEventListener('click', (ev) => {
 document.getElementById('stSub').addEventListener('change', (ev) => {
   if (ev.target.id !== 'stSoccer') return;
   stView.soccer = ev.target.value; saveStView(); renderStandings();
+});
+
+// Coming back to a page that stayed open (another app or tab in between): move on to the new day and
+// fetch what is out of date. At most once a minute, so quick switching does not repeat requests.
+let lastDay = dayStartOf(Date.now()), lastCheck = Date.now();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  const now = Date.now(), today = dayStartOf(now);
+  if (today === lastDay && now - lastCheck < 60 * 1000) return;
+  if (today !== lastDay) {
+    const [start, end] = defaultRange(lastDay);
+    const onToday = state.selectedDay === lastDay;
+    // Only the default week moves along; dates the visitor chose stay
+    if (state.rangeStart === start && state.rangeEnd === end) [state.rangeStart, state.rangeEnd] = defaultRange(now);
+    if ((onToday && today <= state.rangeEnd) || state.selectedDay < state.rangeStart) state.selectedDay = today;
+  }
+  lastDay = today; lastCheck = now;
+  for (const k of Object.keys(stSaved)) if (now - stSaved[k].at >= FRESH_STANDINGS_MS) { delete stSaved[k]; delete stCache[k]; }
+  refresh();
 });
 
 // Show cached data immediately, then fetch fresh data.
